@@ -23,6 +23,7 @@ def main():
     history = commands.add_parser("history")
     history.add_argument("--limit", type=int, default=20)
     history.add_argument("--cursor", type=int)
+    history.add_argument("--oldest-first", action="store_true")
     commands.add_parser("export")
     commands.add_parser("summary")
     commands.add_parser("archive")
@@ -34,7 +35,7 @@ def main():
         elif args.command == "work":
             print(reports.deliver_due(db, args.queue, args.now))
         elif args.command == "history":
-            print(json.dumps(asdict(reports.history(db, args.limit, args.cursor))))
+            print(json.dumps(asdict(reports.history(db, args.limit, args.cursor, args.oldest_first))))
         elif args.command == "export":
             reports.write_export(db, sys.stdout)
         elif args.command == "summary":

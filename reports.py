@@ -35,7 +35,7 @@ class HistoryPage:
     next_cursor: int | None
 
 
-def history(db, limit, cursor=None):
+def history(db, limit, cursor=None, oldest_first=False):
     """Return a page and the cursor for the next request."""
     if limit < 1:
         raise ValueError("page size must be positive")
@@ -44,7 +44,8 @@ def history(db, limit, cursor=None):
     if cursor is not None:
         query += " WHERE id < ?"
         params.append(cursor)
-    query += " ORDER BY id DESC LIMIT ?"
+    order = "ASC" if oldest_first else "DESC"
+    query += f" ORDER BY id {order} LIMIT ?"
     rows = db.execute(query, (*params, limit + 1)).fetchall()
     next_cursor = rows[limit - 1][0] if len(rows) > limit else None
     return HistoryPage(rows[:limit], next_cursor)
